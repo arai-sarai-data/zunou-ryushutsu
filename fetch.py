@@ -1,5 +1,6 @@
 """頭脳流出マップ：OpenAlex の研究者（著者）を無作為に抽出し、所属機関の国が年とともにどう変わったかから、
 国・分野ごとの研究人材の出入りを推計する。"""
+import json
 import os
 import time
 from collections import Counter, defaultdict
@@ -84,7 +85,12 @@ def run():
     inn, out = Counter(), Counter()
     for (a, b), v in flow.items():
         out[a] += v; inn[b] += v
-    name = lambda c: NAMES.get(c, c)
+    try:
+        EN = {w["a2"]: w["n"] for w in json.loads((oc.ROOT / "docs" / "world.json").read_text(encoding="utf-8"))}
+    except Exception:  # noqa
+        EN = {}
+    name = lambda c: NAMES.get(c, EN.get(c, c))
+    name_en = lambda c: EN.get(c, c)
     countries = []
     for c in set(inn) | set(out):
         base = stay[c] + out[c] - inn[c]     # 最初にその国にいた人数
@@ -92,10 +98,10 @@ def run():
             continue
         top_to = Counter({b: v for (a, b), v in flow.items() if a == c}).most_common(3)
         top_from = Counter({a: v for (a, b), v in flow.items() if b == c}).most_common(3)
-        countries.append({"country": name(c), "cc": c, "net": (inn[c] - out[c]) / max(base, 1), "in": inn[c], "out": out[c], "n": stay[c],
+        countries.append({"country": name(c), "country_en": name_en(c), "cc": c, "net": (inn[c] - out[c]) / max(base, 1), "in": inn[c], "out": out[c], "n": stay[c],
                           "to": "・".join(name(x) for x, _ in top_to), "from": "・".join(name(x) for x, _ in top_from)})
     countries.sort(key=lambda x: x["net"])
-    pairs = sorted([{"from": name(a), "to": name(b), "n": v, "rev": flow.get((b, a), 0), "ratio": v / max(flow.get((b, a), 0), 1)}
+    pairs = sorted([{"from": name(a), "to": name(b), "from_en": name_en(a), "to_en": name_en(b), "n": v, "rev": flow.get((b, a), 0), "ratio": v / max(flow.get((b, a), 0), 1)}
                     for (a, b), v in flow.items() if v >= 20], key=lambda x: -x["n"])
     jp_fields = []
     for (c, f, d), v in flow_field.items():
@@ -107,8 +113,8 @@ def run():
         if i + o + n >= 50:
             jp_fields.append({"field": f, "in": i, "out": o, "net": (i - o) / max(n + o - i, 1), "n": n})
     jp_fields.sort(key=lambda x: x["net"])
-    jp_to = sorted([{"country": name(b), "out": v, "back": flow.get((b, "JP"), 0)} for (a, b), v in flow.items() if a == "JP"], key=lambda x: -x["out"])
-    ccols = [{"key": "country", "label": "国・地域", "label_en": "Country"}, {"key": "net", "label": "純流入率", "label_en": "Net inflow rate", "type": "num", "fmt": "pct", "bar": True},
+    jp_to = sorted([{"country": name(b), "country_en": name_en(b), "out": v, "back": flow.get((b, "JP"), 0)} for (a, b), v in flow.items() if a == "JP"], key=lambda x: -x["out"])
+    ccols = [{"key": "country", "key_en": "country_en", "label": "国・地域", "label_en": "Country"}, {"key": "net", "label": "純流入率", "label_en": "Net inflow rate", "type": "num", "fmt": "pct", "bar": True},
              {"key": "in", "label": "流入（標本）", "label_en": "In (sample)", "type": "num"}, {"key": "out", "label": "流出（標本）", "label_en": "Out (sample)", "type": "num"},
              {"key": "to", "label": "主な行き先", "label_en": "Main destinations"}, {"key": "from", "label": "主な出身国", "label_en": "Main origins"}]
     meth = ("OpenAlex に登録された論文10本以上の研究者を%d万人無作為に抽出し、所属機関の国が記録された年が3年以上・期間が3年以上ある人について、"
@@ -122,7 +128,7 @@ def run():
           "rows": countries[::-1], "columns": ccols, "method": meth, "method_en": meth_en, "share_label": "country", "share_value": "net"},
          {"id": "japan", "tab": "日本からの行き先", "tab_en": "From Japan", "title": "日本を出た研究者の行き先と、逆向きの移動", "title_en": "Where researchers leaving Japan go",
           "rows": jp_to, "method": meth, "method_en": meth_en, "share_label": "country", "share_value": "out",
-          "columns": [{"key": "country", "label": "行き先", "label_en": "Destination"}, {"key": "out", "label": "日本→その国（標本）", "label_en": "Japan to", "type": "num", "bar": True},
+          "columns": [{"key": "country", "key_en": "country_en", "label": "行き先", "label_en": "Destination"}, {"key": "out", "label": "日本→その国（標本）", "label_en": "Japan to", "type": "num", "bar": True},
                       {"key": "back", "label": "その国→日本（標本）", "label_en": "To Japan", "type": "num"}]},
          {"id": "jp-field", "tab": "日本・分野別", "tab_en": "Japan by field", "title": "日本の分野別 研究者の純流入率", "title_en": "Japan: net inflow by field",
           "rows": jp_fields, "method": meth, "method_en": meth_en, "share_label": "field", "share_value": "net",
@@ -130,7 +136,7 @@ def run():
                       {"key": "in", "label": "流入", "label_en": "In", "type": "num"}, {"key": "out", "label": "流出", "label_en": "Out", "type": "num"}]},
          {"id": "pairs", "tab": "国から国へ", "tab_en": "Flows", "title": "研究者の移動が多い国の組み合わせ", "title_en": "Largest country-to-country flows",
           "rows": pairs, "method": meth, "method_en": meth_en, "share_label": "from", "share_value": "n",
-          "columns": [{"key": "from", "label": "出身", "label_en": "From"}, {"key": "to", "label": "行き先", "label_en": "To"},
+          "columns": [{"key": "from", "key_en": "from_en", "label": "出身", "label_en": "From"}, {"key": "to", "key_en": "to_en", "label": "行き先", "label_en": "To"},
                       {"key": "n", "label": "移動（標本）", "label_en": "Moves (sample)", "type": "num", "bar": True}, {"key": "rev", "label": "逆向き", "label_en": "Reverse", "type": "num"},
                       {"key": "ratio", "label": "片寄り（倍）", "label_en": "Imbalance (x)", "type": "num", "fmt": "1"}]}]
     jp = next((c for c in countries if c["cc"] == "JP"), None)
