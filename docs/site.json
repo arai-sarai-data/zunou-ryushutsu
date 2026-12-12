@@ -1,0 +1,32 @@
+{
+ "repo": "arai-sarai-data/zunou-ryushutsu",
+ "title": "頭脳流出マップ",
+ "title_en": "Brain Drain Map",
+ "short": "頭脳流出マップ",
+ "short_en": "Brain Drain Map",
+ "tagline": "研究者はどの国からどの国へ動いているのか。論文の所属の移り変わりから、国・分野ごとの研究人材の出入りを描きました。",
+ "tagline_en": "Where do researchers move? Country-to-country flows of scientists, from the affiliation histories in their papers.",
+ "color": "#0c8599",
+ "hashtags": [
+  "頭脳流出",
+  "研究力"
+ ],
+ "langs": [
+  "ja",
+  "en"
+ ],
+ "search": {
+  "placeholder": "国名で検索",
+  "placeholder_en": "Search"
+ },
+ "about": {
+  "what": "OpenAlex に記録された研究者の所属機関の年ごとの変化から、所属国が変わった人数を数えます。",
+  "method": "論文が一定数以上ある研究者を無作為に抽出し、最初の所属国と最新の所属国が違う人を『移動』として数えます。抽出した標本からの推計です。",
+  "notes": [
+   "所属の記録には漏れや誤りがあります。",
+   "標本調査なので、小さな国や分野の数字は誤差が大きくなります。",
+   "一時的な在外研究も移動として数えられる場合があります。"
+  ]
+ },
+ "contact": "arai-sarai-data@proton.me"
+}
