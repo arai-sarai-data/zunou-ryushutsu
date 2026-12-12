@@ -115,9 +115,10 @@ def run():
             "最初の年の所属国と最新の年の所属国を比べました。純流入率＝（流入−流出）÷ 最初にその国にいた人数。標本からの推計で、最新の所属国が100人以上の国を載せています。" % SEEDS)
     meth_en = ("Random sample of %d0,000 OpenAlex authors with 10+ works. For those with 3+ years of affiliation records, first-year country vs latest country. "
                "Net inflow rate = (in - out) / people initially in the country." % SEEDS)
-    R = [{"id": "out", "tab": "流出が多い国", "tab_en": "Net outflow", "title": "研究者が出ていく国（純流入率が低い順）", "title_en": "Countries losing researchers",
+    MAP = {"iso": "cc", "value": "net", "diverging": True, "neg": "流出が多い", "pos": "流入が多い", "neg_en": "Net outflow", "pos_en": "Net inflow"}
+    R = [{"id": "out", "map": MAP, "tab": "流出が多い国", "tab_en": "Net outflow", "title": "研究者が出ていく国（純流入率が低い順）", "title_en": "Countries losing researchers",
           "rows": countries, "columns": ccols, "method": meth, "method_en": meth_en, "share_label": "country", "share_value": "net"},
-         {"id": "in", "tab": "流入が多い国", "tab_en": "Net inflow", "title": "研究者が集まる国（純流入率が高い順）", "title_en": "Countries gaining researchers",
+         {"id": "in", "map": MAP, "tab": "流入が多い国", "tab_en": "Net inflow", "title": "研究者が集まる国（純流入率が高い順）", "title_en": "Countries gaining researchers",
           "rows": countries[::-1], "columns": ccols, "method": meth, "method_en": meth_en, "share_label": "country", "share_value": "net"},
          {"id": "japan", "tab": "日本からの行き先", "tab_en": "From Japan", "title": "日本を出た研究者の行き先と、逆向きの移動", "title_en": "Where researchers leaving Japan go",
           "rows": jp_to, "method": meth, "method_en": meth_en, "share_label": "country", "share_value": "out",
@@ -133,7 +134,11 @@ def run():
                       {"key": "n", "label": "移動（標本）", "label_en": "Moves (sample)", "type": "num", "bar": True}, {"key": "rev", "label": "逆向き", "label_en": "Reverse", "type": "num"},
                       {"key": "ratio", "label": "片寄り（倍）", "label_en": "Imbalance (x)", "type": "num", "fmt": "1"}]}]
     jp = next((c for c in countries if c["cc"] == "JP"), None)
+    top_to = jp_to[0]["country"] if jp_to else ""
     meta = {"data_period": "OpenAlex 公開時点",
+            "headline": ("日本の研究者は、出ていく人が入ってくる人を上回り、純流入率は%.1f%%。最大の行き先は%s。" % (jp["net"] * 100, top_to)) if jp and jp["net"] < 0 else
+                        ("日本の研究者の純流入率は%.1f%%。最大の行き先は%s。" % (jp["net"] * 100, top_to) if jp else None),
+            "headline_en": ("Japan's net researcher inflow rate: %.1f%%." % (jp["net"] * 100)) if jp else None,
             "stats": [{"label": "調べた研究者（標本）", "label_en": "Researchers sampled", "value": n_used, "unit": "人"},
                       {"label": "国をまたいで移動した人", "label_en": "Moved country", "value": sum(flow.values()), "unit": "人"},
                       {"label": "日本の純流入率", "label_en": "Japan net inflow", "value": jp["net"] if jp else None, "fmt": "pct"}],

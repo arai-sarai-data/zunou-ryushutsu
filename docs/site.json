@@ -13,7 +13,10 @@
  ],
  "langs": [
   "ja",
-  "en"
+  "en",
+  "zh",
+  "ko",
+  "es"
  ],
  "search": {
   "placeholder": "国名で検索",
@@ -28,5 +31,14 @@
    "一時的な在外研究も移動として数えられる場合があります。"
   ]
  },
- "contact": "arai-sarai-data@proton.me"
+ "contact": "arai-sarai-data@proton.me",
+ "title_zh": "人才外流地图",
+ "tagline_zh": "研究人员从哪个国家流向哪个国家？根据论文所属机构的变化，描绘各国、各领域研究人才的流动。",
+ "short_zh": "人才外流地图",
+ "title_ko": "두뇌 유출 지도",
+ "tagline_ko": "연구자는 어느 나라에서 어느 나라로 이동하는가. 논문 소속의 변화로 국가・분야별 인재 이동을 그렸습니다.",
+ "short_ko": "두뇌 유출 지도",
+ "title_es": "Mapa de la fuga de cerebros",
+ "tagline_es": "¿Adónde se mudan los científicos? Flujos de investigadores entre países, según el historial de afiliaciones de sus artículos.",
+ "short_es": "Mapa de la fuga de cerebros"
 }
